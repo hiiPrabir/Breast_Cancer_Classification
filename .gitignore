@@ -1,0 +1,11 @@
+#python bytecode cache(generated automatically)
+__pycache__/
+*.pyc
+
+
+#virtual environments
+.venv
+venv/
+
+#environment files
+.env
