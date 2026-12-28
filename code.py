@@ -4,6 +4,7 @@
 
 
 import numpy as np
+import time
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection  import train_test_split
 from sklearn.datasets import load_breast_cancer
@@ -51,7 +52,10 @@ alpha = 0.01
 
 #training
 
-def training(x,y,w,b,iteration):
+#Implemented using for loop , from very scratch
+
+
+def for_loop_training(x,y,w,b,iteration):
     m,n = x.shape
     for it in range(iteration):
         for i in range(m):
@@ -72,10 +76,53 @@ def training(x,y,w,b,iteration):
     return w , b
 
 
-final_w , final_b = training(X_train , y_train,w,b, 1000)
 
-print(f"Final w : {final_w}\nFinal b: {final_b}")
+#implemented using vectorization
 
+
+def vect_training(x,y,w,b,iteration):
+    m,n = x.shape
+    for it in range(iteration):     #iteration or epoch
+        z = np.dot(x,w) + b         #forward
+        y_hat = sigmoid(z)
+        error = y_hat - y
+        dw = np.dot(x.T,error)/m    #avg gradient
+        db = np.mean(error)
+        w = w - (alpha*dw)          #updating w
+        b = b- (alpha*db)           #updating b
+        if it % 100 == 0:
+            print(f"Iteration : {it} loss :  {loss(y, sigmoid(x @ w + b)):.2f}")    
+
+    return w , b
+
+
+tosl = time.time()
+
+final_w_loop , final_b_loop = for_loop_training(X_train , y_train,w,b, 1000)
+
+toel = time.time()
+
+time_of_loop = toel-tosl
+
+
+
+w = np.zeros(X_train[0].shape)
+b = 0
+
+
+tos = time.time()
+
+final_w_vect , final_b_vect = vect_training(X_train , y_train,w,b, 1000)
+
+toe = time.time()
+
+time_of_vect = toe - tos
+
+print(f"Final w_loop : {final_w_loop}\nFinal b_loop: {final_b_loop}")
+
+
+
+print(f"Final w_vect : {final_w_vect}\nFinal b_vect: {final_b_vect}")
 
 def predict(x,w,b):
     y_pred = np.zeros_like(y_test)
@@ -96,11 +143,20 @@ def predict(x,w,b):
 
 
 
-y_pred = predict(X_test,final_w,final_b)
+y_pred_loop = predict(X_test,final_w_loop,final_b_loop)
 
-score = accuracy_score(y_pred,y_test)
+y_pred_vect = predict(X_test,final_w_vect,final_b_vect)
 
-print(f"score: {score*100:.2f}%")
+score_loop = accuracy_score(y_pred_loop,y_test)
 
-missed = np.sum((y_test == 0) & (y_pred == 1))
-print("malignant predicted as benign:", missed)
+score_vect = accuracy_score(y_pred_vect,y_test)
+
+print(f"score_loop: {score_loop*100:.2f}%\nscore_vect : {score_vect*100:.2f}%")
+
+print(f"Time taken by loop: {time_of_loop:.2f}s\nTime taken by vect: {time_of_vect:.2f}s")
+
+missed_loop = np.sum((y_test == 0) & (y_pred_loop == 1))
+print("malignant predicted as benign in loop:", missed_loop)
+
+missed_vect = np.sum((y_test == 0) & (y_pred_vect == 1))
+print("malignant predicted as benign in vect:", missed_vect)
